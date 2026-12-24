@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phiếu tính giá căn hộ Monrei Saigon</title>
+<meta name="theme-color" content="#00328b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#00328b;--brand2:#00225f;--gold:#8db8ff;--soft:#e7eefb;--ink:#16233d;--muted:#5b6880;--line:#dbe4f3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(#eaf1fc,#f8fafe);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+header{background:var(--brand);color:#fff;padding:22px 20px 20px;border-bottom:4px solid var(--gold)}
+header .brand{font-size:13px;letter-spacing:.22em;font-weight:600;color:var(--gold)}
+header h1{margin:6px 0 0;font-size:28px;line-height:1.15}
+main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+.sync{background:var(--soft);color:var(--brand);border-radius:12px;padding:11px 14px;font-size:15px;margin-bottom:16px}
+.sync.err{background:#fde2e2;color:#a40000}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-bottom:16px}
+.card h2{margin:0 0 14px;font-size:22px;line-height:1.2}
+.card h3{margin:18px 0 4px;font-size:17px;color:var(--brand)}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+select,input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #c3d0e6;border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
+select:focus,input:focus{outline:2px solid var(--brand);outline-offset:1px}
+select:disabled{background:#f1f4fa;color:#97a3b8}
+.msg{margin-top:8px;font-size:14px;font-weight:600}
+.msg.err{color:#b00020}.msg.ok{color:#1b7a3a}.msg.warn{color:#9a6400}
+details{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--brand);padding:6px 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+@media(max-width:480px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.btns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:18px}
+button{font:inherit;font-weight:700;font-size:16px;color:#fff;background:var(--brand);border:0;border-radius:12px;min-height:50px;cursor:pointer;width:100%}
+button:disabled{background:#a9b9d6;cursor:default}
+button:not(:disabled):active{background:var(--brand2)}
+button.small{min-height:44px;font-size:15px;margin-top:8px}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rows div span:last-child{font-weight:700;text-align:right}
+.total{margin-top:12px;background:var(--soft);border-radius:12px;padding:12px 16px;font-size:20px;font-weight:800;color:var(--brand)}
+.pv{margin-bottom:22px}
+.pv h3{margin:0 0 8px}
+.pv img{width:100%;display:block;border:1px solid #ddd}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+/* lọc căn */
+#fBox{margin:0;border:0;padding:0}
+#fBox summary,.fold summary{list-style:none;display:block;position:relative;padding:0 34px 0 0}
+#fBox summary::-webkit-details-marker,.fold summary::-webkit-details-marker{display:none}
+#fBox summary::after,.fold summary::after{content:"";position:absolute;right:6px;top:8px;width:11px;height:11px;border-right:3px solid var(--brand);border-bottom:3px solid var(--brand);transform:rotate(45deg);transition:transform .2s}
+#fBox[open] summary::after,.fold[open] summary::after{transform:rotate(-135deg);top:14px}
+#fBox summary h2,.fold summary h2{margin:0}
+.links{display:grid;gap:8px}
+.links a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--brand);font-weight:700;text-decoration:none;background:#fff}
+.links a:active{background:var(--soft)}
+.links a small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.pvbox{overflow:hidden;border:1px solid #ddd;background:#fff}
+.pvbox>div{transform-origin:0 0}
+.pvbox.img{height:auto!important}
+.pvbox img{width:100%;display:block;-webkit-touch-callout:default}
+.fsub{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}.fgrid .full{grid-column:1/-1}
+.fcount{margin:16px 0 6px;font-size:14px;color:var(--muted)}
+.flist{border-top:1px solid var(--line)}
+.fi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.fi:active,.fi.on{background:var(--soft)}
+.fi b{font-size:16px}.fi small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.fi .pr{font-weight:800;color:var(--brand);white-space:nowrap;text-align:right;font-size:15px}
+.fi .pr small{font-weight:400}
+.tag{display:inline-block;font-size:11px;font-weight:700;background:#fff3c4;color:#7a5a00;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+#stage{position:fixed;left:-20000px;top:0}
+/* bản sao sheet Excel */
+.xl{border-collapse:collapse;table-layout:fixed;background:#fff;font-family:"Times New Roman",Tinos,Times,serif;color:#000}
+.xl td{padding:0 3px;overflow:hidden;line-height:1.15}
+.xl td.nw{white-space:nowrap;overflow:visible}
+.xl .sp{position:relative;z-index:1}
+.xlwrap{background:#fff;padding:14px;display:inline-block}
+.uhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.uhead h2{margin-bottom:0;font-size:20px}
+.agent{font-weight:700;font-size:12px;color:var(--brand);background:var(--soft);border:1px solid #c3d3ef;border-radius:999px;padding:4px 9px;margin-left:auto}
+.fi small.ag{color:var(--brand);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MONREI SAIGON • VĂN THẮNG REAL ESTATE</div>
+  <h1>Phiếu tính giá căn hộ</h1>
+</header>
+<main>
+  <div id="sync" class="sync">Đang đồng bộ giỏ hàng…</div>
+
+  <section class="card" id="filterCard">
+    <details id="fBox">
+      <summary><h2>Lọc căn</h2><span class="fsub">Tìm căn theo tháp, loại căn, tầng, giá</span></summary>
+      <div class="fgrid">
+        <div><label for="fTower">Tháp</label><select id="fTower"></select></div>
+        <div><label for="fType">Loại căn</label><select id="fType"></select></div>
+        <div class="full"><label for="fFloor">Tầng</label><select id="fFloor">
+          <option value="">Tất cả tầng</option><option value="0-9">Tầng thấp (dưới 10)</option>
+          <option value="10-20">Tầng trung (10–20)</option><option value="21-99">Tầng cao (trên 20)</option></select></div>
+        <div class="full"><label for="fSort">Sắp xếp</label><select id="fSort">
+          <option value="pa">Giá thấp → cao</option><option value="pd">Giá cao → thấp</option>
+          <option value="fa">Tầng thấp → cao</option><option value="fd">Tầng cao → thấp</option></select></div>
+        <div class="full"><label for="fMethod">Tính giá theo</label><select id="fMethod"></select></div>
+      </div>
+      <div class="hint">Giá hiển thị = Tổng giá căn hộ theo PTG (gồm VAT và KPBT), theo các ưu đãi đang chọn ở phần báo giá bên dưới. Bấm vào 1 căn để ra phiếu.</div>
+      <div id="fCount" class="fcount"></div>
+      <div id="fList" class="flist"></div>
+      <button id="fMore" class="small" hidden>Xem thêm</button>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Thông tin báo giá</h2>
+    <label for="code">Mã căn hộ</label>
+    <input id="code" list="codes" placeholder="Ví dụ: A1-1.04.01" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <datalist id="codes"></datalist>
+    <div id="msg" class="msg"></div>
+    <label for="method">Phương thức thanh toán</label>
+    <select id="method"></select>
+    <div id="kqBox"><label for="kqPrice">Phiếu ký quỹ tính theo cột giá</label>
+      <select id="kqPrice"><option value="htls">Giá HTLS (vay)</option><option value="chuan">Giá TT chuẩn 18 tháng</option><option value="som">Giá TT sớm 50%</option></select></div>
+    <div class="grid2">
+      <div><label for="ckBL">Không nhận bảo lãnh</label>
+        <select id="ckBL"><option value="1">Áp dụng</option><option value="0">Không áp dụng</option></select></div>
+      <div><label for="gold">Tặng 5 chỉ vàng</label>
+        <select id="gold"><option value="1">Áp dụng</option><option value="0">Không lấy</option></select></div>
+    </div>
+    <details>
+      <summary>Tùy chọn thêm (không bắt buộc)</summary>
+      <div class="grid2">
+        <div><label for="cust">Tên khách hàng</label><input id="cust" autocomplete="off" placeholder="Để trống nếu chưa có"></div>
+        <div><label for="dep">Ngày cọc dự kiến</label><input id="dep" type="date"></div>
+        <div><label for="depAmt">Tiền đặt cọc (VND)</label><input id="depAmt" inputmode="numeric" value="50.000.000"></div>
+        <div><label for="pHtls">Giá HTLS tự nhập</label><input id="pHtls" inputmode="numeric" placeholder="Để trống = lấy giỏ hàng"></div>
+        <div><label for="pChuan">Giá TT chuẩn tự nhập</label><input id="pChuan" inputmode="numeric" placeholder="Để trống = lấy giỏ hàng"></div>
+        <div><label for="pSom">Giá TT sớm 50% tự nhập</label><input id="pSom" inputmode="numeric" placeholder="Để trống = lấy giỏ hàng"></div>
+        <div><label for="aGfa">DT tim tường tự nhập (m²)</label><input id="aGfa" inputmode="decimal" placeholder="Để trống = lấy giỏ hàng"></div>
+        <div><label for="aNfa">DT thông thủy tự nhập (m²)</label><input id="aNfa" inputmode="decimal" placeholder="Để trống = lấy giỏ hàng"></div>
+      </div>
+      <div class="hint">Giá tự nhập là tổng giá bán chưa gồm VAT và KPBT. Dùng khi muốn tính thử giá khác, hoặc căn không còn trong giỏ (khi đó nhập cả giá và 2 diện tích).</div>
+    </details>
+    <div class="btns">
+      <button id="bPng" disabled hidden>Lưu 4 ảnh</button>
+      <button id="bPdf" disabled>Tải PDF</button>
+      <button id="bXls" disabled>Tải Excel</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="uhead"><h2 id="uTitle">Thông tin căn hộ</h2><span id="uAgent" class="agent" hidden></span></div>
+    <div id="uInfo" class="rows"><div><span>Trạng thái</span><span>Nhập mã căn để bắt đầu</span></div></div>
+  </section>
+
+  <section class="card" id="previewCard" hidden>
+    <h2>Phiếu tính giá xem trước</h2>
+    <div id="preview"></div>
+    <div class="hint">Bấm "Lưu ảnh" dưới mỗi phiếu (hoặc nhấn giữ ảnh) để lưu vào album. Khi chọn cả 4 phiếu, nút "Lưu 4 ảnh" ở trên lưu cả 4 phiếu một lần.</div>
+  </section>
+  <section class="card" id="docsCard">
+    <details id="dBox" class="fold">
+      <summary><h2>Tài liệu</h2><span class="fsub">File PTG, giỏ hàng, CSBH, thông tin dự án</span></summary>
+      <h3>Phiếu tính giá (file Excel)</h3>
+      <div id="dPtg" class="links"><span class="hint">Đang đọc file PTG…</span></div>
+      <h3>Giỏ hàng (Google Sheets)</h3>
+      <div class="links">
+        <a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1K8E9gb0Qr0D1nfu1pdBUolGabrQreSRPKlyJF3FIlOY/edit?gid=0#gid=0">GHC Monrei Saigon<small>Web tính giá theo giỏ này</small></a>
+      </div>
+      <h3>Chính sách và thông tin dự án</h3>
+      <div class="links">
+        <a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1QSGcvPPeXc5BRphwO0lw_DHe_5TuCkfC">CSBH và phiếu tính giá của CĐT<small>Google Drive</small></a>
+        <a target="_blank" rel="noopener" href="https://docs.google.com/document/d/1xcMQG3gMVbGJCURtOEutMFNA84AYtHib/edit">Thông tin dự án<small>Mặt bằng, hình ảnh, video, pháp lý</small></a>
+      </div>
+    </details>
+  </section>
+  <div class="hint" id="ptgFile" style="text-align:center"></div>
+</main>
+<div id="stage"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hyperformula@2.7.1/dist/hyperformula.full.min.js"></script>
+<script src="ptg.js?v=20261224a"></script>
+<script src="gio.js?v=20261224a"></script>
+<script>
+{
+/* ================= CẤU HÌNH ================= */
+const SYNC_SECONDS = 30;
+// Phiên bản web: đổi chuỗi này (và ?v= của ptg.js, gio.js) mỗi lần sửa web → máy đang mở bản cũ tự tải lại.
+const VERSION = '20261224a';
+const SOURCE = {name:'GHC Monrei', id:'1K8E9gb0Qr0D1nfu1pdBUolGabrQreSRPKlyJF3FIlOY', gid:'0'};
+// Ngày CSBH ghi trên phiếu (file PTG của CĐT để trống chỗ này): đổi khi CĐT ra chính sách mới
+const CSBH_DATE = '26/11/2026';
+// Repo GitHub chứa thư mục ptg/ (tự nhận từ địa chỉ trang khi chạy trên GitHub Pages)
+const FALLBACK_REPO = 'tranvanthang2002bp-svg/MonreiSaigon';
+const ALL = 'all';
+
+/* ================= TIỆN ÍCH ================= */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const m2 = x => x==null ? '—' : String(+(+x).toFixed(2)).replace('.',',')+' m²';
+const money = n => typeof n==='number' ? Math.round(n).toLocaleString('de-DE') : '—';
+const tyStr = n => (n/1e9).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' tỷ';
+const pct = x => typeof x==='number' ? (x*100).toLocaleString('de-DE',{maximumFractionDigits:2})+'%' : '—';
+const serialOf = (y,m,d) => Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/86400000);
+const depSerial = () => { const [y,m,d]=($('dep').value||todayStr()).split('-').map(Number); return serialOf(y,m,d); };
+const toPrice = s => { const d=String(s||'').replace(/\D/g,''); return d.length>=6 ? Number(d) : null; };
+const floorOf = code => +code.split('.')[1];
+const towerOf = code => code.split('.')[0];
+const fileKey = code => (String(code).match(/^A\d/)||[''])[0]; // A1-1, A1-2 → file PTG A1; A3 → file PTG A3
+const toArea = s => GioHang.toArea(s);
+// tên loại căn của Monrei
+const TYPES={MIO:'Studio',NIDO:'2PN 1WC',AMO:'2PN 2WC',RICO:'3PN 2WC'}, TYPE_ORDER=Object.keys(TYPES);
+function typeKey(s){ const k=PTGCore.noAcc(s).toUpperCase(), k0=k.split(' ')[0];
+  return TYPES[k0] ? {k:k0, l:`${k0[0]+k0.slice(1).toLowerCase()} · ${TYPES[k0]}`} : {k:k||'?', l:s||'(Chưa ghi loại)'}; }
+
+/* ================= ĐỌC FILE PTG (thư mục ptg/ trên GitHub) ================= */
+function repoInfo(){
+  const h=location.hostname, parts=location.pathname.split('/').filter(Boolean);
+  if(/\.github\.io$/.test(h)&&parts.length){
+    const user=h.split('.')[0], repo=parts[0];
+    const sub=parts.slice(1).filter(p=>!/\.html?$/.test(p)).join('/');
+    return {repo:`${user}/${repo}`, folder:(sub?sub+'/':'')+'ptg'};
+  }
+  return {repo:FALLBACK_REPO, folder:'ptg'};
+}
+// Mỗi tòa 1 file PTG, tên file có chữ A1, A3… Nhiều file cùng tòa: lấy file được tải lên gần nhất.
+const keyOfFile = n => { const m=n.toUpperCase().match(/(?:^|[^A-Z0-9])(A\d)(?![0-9])/); return m?m[1]:null; };
+async function findPTG(){
+  const {repo,folder}=repoInfo(), api=`https://api.github.com/repos/${repo}`;
+  try{
+    const r=await fetch(`${api}/contents/${folder}?ref=main`,{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const list=(await r.json()).filter(f=>f.type==='file'&&/\.xls[xm]$/i.test(f.name)&&keyOfFile(f.name)), by={};
+    if(!list.length) throw new Error(`chưa có file PTG trong thư mục ${folder}/`);
+    for(const f of list) (by[keyOfFile(f.name)]||(by[keyOfFile(f.name)]=[])).push(f);
+    const out={};
+    for(const k in by){ let fs=by[k];
+      if(fs.length>1){ const d=await Promise.all(fs.map(async f=>{
+          try{ const x=await (await fetch(`${api}/commits?path=${encodeURIComponent(f.path)}&per_page=1`)).json(); return [Date.parse(x[0].commit.committer.date)||0,f]; }
+          catch(e){ return [0,f]; } }));
+        d.sort((a,b)=>b[0]-a[0]); fs=[d[0][1]]; }
+      out[k]={name:fs[0].name, path:fs[0].path, sha:fs[0].sha}; }
+    try{ localStorage.setItem('monreiPTG',JSON.stringify(out)); }catch(e){}
+    return out;
+  }catch(e){
+    try{ const x=JSON.parse(localStorage.getItem('monreiPTG')||'null'); if(x) return x; }catch(_){}
+    throw new Error('không đọc được danh sách file PTG ('+e.message+')');
+  }
+}
+let P=null, ptgErr=null;
+async function loadPTG(){
+  const files=await findPTG(), E={};
+  await Promise.all(Object.keys(files).map(async k=>{
+    const f=files[k], r=await fetch(`ptg/${encodeURIComponent(f.name)}?v=${f.sha||Date.now()}`);
+    if(!r.ok) throw new Error(`không tải được ${f.name}`);
+    const buf=await r.arrayBuffer(), wb=new ExcelJS.Workbook(); await wb.xlsx.load(buf.slice(0));
+    try{ E[k]=PTGCore.makeEngine(HyperFormula, wb, buf, f.name, CSBH_DATE); }catch(e){ throw new Error(`${f.name}: ${e.message}`); }
+  }));
+  return {E, methods:PTGCore.METHODS, of:code=>E[fileKey(code)]};
+}
+
+/* ================= ĐỒNG BỘ GIỎ HÀNG ================= */
+let UNITS=new Map(), syncing=false, lastAt=0;
+async function sync(){
+  if(syncing) return; syncing=true;
+  try{
+    let v; try{ v=await GioHang.fetchSource(ExcelJS,SOURCE); if(!v.units.length) throw new Error('giỏ không có căn nào'); }
+    catch(e){
+      $('sync').className='sync err';
+      // lỗi tạm thời: giữ lần đọc gần nhất tối đa 10 phút
+      if(UNITS.size&&Date.now()-lastAt>600000){ UNITS=new Map(); changed(); }
+      $('sync').textContent=`Không đồng bộ được giỏ hàng (${e.message}). Sẽ thử lại sau ${SYNC_SECONDS} giây.`+(UNITS.size?` Đang dùng ${UNITS.size} căn của lần đọc trước.`:'');
+      return;
+    }
+    const next=new Map(v.units.map(u=>[u.code,u])), diff=sig(next)!==sig(UNITS);
+    UNITS=next; lastAt=Date.now();
+    const d=new Date();
+    $('sync').className='sync';
+    $('sync').textContent=`Đã đồng bộ ${UNITS.size} căn còn bán · ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    if(diff) changed();
+  } finally { syncing=false; }
+}
+function changed(){ CACHE.clear(); SNAP.clear(); syncVer++; fillCodes(); fillFilter(); update(); runFilter(false); }
+const sig=m=>[...m.values()].map(u=>Object.values(u).join('|')).sort().join(';');
+
+/* ================= TÍNH ================= */
+const OWN={htls:'pHtls',chuan:'pChuan',som:'pSom'}, PRICE_NAME={htls:'HTLS',chuan:'TT chuẩn 18 tháng',som:'TT sớm 50%'};
+function opts(){ return {useBL:$('ckBL').value==='1', useGold:$('gold').value==='1', deposit:toPrice($('depAmt').value)??50000000, date:depSerial(), customer:$('cust').value.trim()}; }
+const priceKey = m => m.price||$('kqPrice').value;
+function priceFor(code, m){ const k=priceKey(m), own=toPrice($(OWN[k]).value); if(own) return own; const u=UNITS.get(code); return u?u[k]:null; }
+function areaOf(code){ const u=UNITS.get(code)||{}; return {gfa:toArea($('aGfa').value)||u.gfa||null, nfa:toArea($('aNfa').value)||u.nfa||null}; }
+const CACHE=new Map(), SNAP=new Map(); let syncVer=0;
+// giá trong danh sách lọc: luôn theo giỏ hàng (không dùng giá / diện tích tự nhập)
+function totalOf(code, m, o){
+  const u=UNITS.get(code), price=u[m.price], e=P.of(code); if(price==null||!u.nfa||!e) return null;
+  const key=[code,m.name,price,o.useBL,o.useGold].join('|');
+  if(!CACHE.has(key)) CACHE.set(key, e.totals(m.name,{code,price,gfa:u.gfa,nfa:u.nfa,...o}).total);
+  return CACHE.get(key);
+}
+
+/* ================= GIAO DIỆN BÁO GIÁ ================= */
+let current=null, renderTok=0;
+function fillStatic(){
+  const names=P.methods.map(m=>`<option value="${m.name}">${esc(m.label)}</option>`);
+  $('method').innerHTML=names.join('')+`<option value="${ALL}">Cả ${P.methods.length} phiếu</option>`;
+  $('method').value=ALL;
+  $('bPng').textContent=`Lưu ${P.methods.length} ảnh`;
+  $('fMethod').innerHTML=P.methods.filter(m=>m.price).map(m=>`<option value="${m.name}">${esc(m.label)}</option>`).join('');
+  const es=Object.keys(P.E).sort().map(k=>[k,P.E[k]]), r=es[0][1].rates;
+  $('ckBL').options[0].textContent=`Áp dụng (chiết khấu ${pct(r.ckBL)})`;
+  $('gold').options[0].textContent=`Áp dụng (trừ ${money(r.gold)} đ)`;
+  $('ptgFile').textContent=`File PTG đang dùng: ${es.map(x=>x[1].file).join(' · ')}`;
+  $('dPtg').innerHTML=es.map(([k,e])=>`<a href="ptg/${encodeURIComponent(e.file)}" download="${esc(e.file)}">PTG tòa ${k}<small>${esc(e.file)}</small></a>`).join('');
+}
+function fillCodes(){ $('codes').innerHTML=[...UNITS.keys()].sort().map(c=>`<option value="${c}">`).join(''); }
+function setMsg(t,cls){ $('msg').textContent=t; $('msg').className='msg '+(cls||''); }
+function setButtons(on){ for(const b of ['bPng','bPdf','bXls']) $(b).disabled=!on; }
+function showEmpty(status){
+  current=null; renderTok++; setButtons(false);
+  $('uTitle').textContent='Thông tin căn hộ'; $('uAgent').hidden=true;
+  $('uInfo').innerHTML=`<div><span>Trạng thái</span><span>${esc(status)}</span></div>`;
+  $('previewCard').hidden=true; $('preview').innerHTML='';
+}
+function update(){
+  // nút "Lưu x ảnh" ở trên chỉ hiện khi chọn cả các phương thức; từng phiếu có nút "Lưu ảnh" riêng bên dưới
+  $('bPng').hidden=$('method').value!==ALL;
+  $('kqBox').hidden=!!$('method').value&&$('method').value!==ALL&&$('method').value!=='kyquy';
+  const raw=$('code').value.trim();
+  if(!P){ setMsg(ptgErr?'Lỗi đọc file PTG: '+ptgErr:'Đang đọc file PTG…', ptgErr?'err':''); return showEmpty(ptgErr?'Lỗi file PTG':'Đang tải'); }
+  if(!raw){ setMsg(''); return showEmpty('Nhập mã căn để bắt đầu'); }
+  const code=GioHang.normCode(raw);
+  if(!code){ setMsg(''); return showEmpty('Nhập đủ mã căn, ví dụ A1-1.04.01'); }
+  const eng=P.of(code);
+  if(!eng){ setMsg(`Chưa có file PTG cho tòa ${towerOf(code)}.`,'err'); return showEmpty('Chưa có PTG'); }
+  const mk=$('method').value, methods = mk===ALL ? P.methods : P.methods.filter(m=>m.name===mk);
+  const u=UNITS.get(code), ar=areaOf(code), miss=methods.filter(m=>priceFor(code,m)==null);
+  if(miss.length||!ar.gfa||!ar.nfa){
+    if(!u) setMsg(UNITS.size?`Căn ${code} không có trong giỏ hàng (đã bán, đang ẩn hoặc chưa mở bán). Có thể nhập giá và diện tích tay ở "Tùy chọn thêm" để tính thử.`:'Đang tải giỏ hàng…', UNITS.size?'err':'');
+    else setMsg(`Giỏ hàng chưa có ${miss.length?'giá '+PRICE_NAME[priceKey(miss[0])]:'đủ diện tích'} cho căn ${code}.`,'err');
+    return showEmpty(u?'Thiếu dữ liệu':'Không có trong giỏ');
+  }
+  const own=methods.some(m=>toPrice($(OWN[priceKey(m)]).value))||toArea($('aGfa').value)||toArea($('aNfa').value);
+  setMsg(u?`Đã tìm thấy căn ${code} · Đại lý: ${u.agent||'chưa ghi'}.`+(own?' Đang dùng giá / diện tích tự nhập.':''):`Căn ${code} không có trong giỏ – đang tính theo số liệu tự nhập.`, u&&!own?'ok':'warn');
+  const o=opts();
+  // cùng căn, cùng lựa chọn như lần trước (vd. gõ xong rồi bấm ra ngoài) → không tính / vẽ lại
+  const key=[code,mk,syncVer,JSON.stringify(o),JSON.stringify(ar),methods.map(m=>priceKey(m)+priceFor(code,m)).join(',')].join('|');
+  if(current&&current.key===key) return;
+  const quotes=methods.map(m=>{ const price=priceFor(code,m), sk=[code,m.name,price,JSON.stringify(ar),JSON.stringify(o)].join('|');
+    if(!SNAP.has(sk)) SNAP.set(sk,eng.snapshot(m.name,{code,price,...ar,...o}));
+    return {m, price, pk:priceKey(m), v:SNAP.get(sk)}; });
+  // Cả 4 phiếu: xếp từ giá thấp đến cao, phiếu ký quỹ để cuối
+  if(mk===ALL) quotes.sort((a,b)=>!a.m.price-!b.m.price||a.v['@total']-b.v['@total']);
+  current={key,code,u,ar,eng,quotes,all:mk===ALL};
+  showInfo(current);
+  renderPreview(current);
+}
+const qLabel=q=>q.m.price?q.m.label:`${q.m.label} (theo giá ${PRICE_NAME[q.pk]})`;
+function showInfo(c){
+  const {u,ar,code}=c;
+  $('uTitle').textContent=u?`${code} · ${typeKey(u.typ).l}`:code;
+  const ag=$('uAgent'); ag.textContent=u?'Đại lý: '+(u.agent||'chưa ghi'):''; ag.hidden=!u;
+  const row=(a,b,bold)=>`<div${bold?' style="font-weight:800"':''}><span>${esc(a)}</span><span>${esc(b)}</span></div>`;
+  let h=row('Tim tường',m2(ar.gfa))+row('Thông thủy',m2(ar.nfa));
+  if(c.all){
+    $('uInfo').innerHTML=`<div class="hint" style="margin:0 0 6px">Tổng giá gồm VAT và kinh phí bảo trì, xếp từ thấp đến cao.</div>`+h
+      +c.quotes.filter(q=>q.m.price).map(q=>row(q.m.label,money(q.v['@total'])+' đ')).join('');
+    return;
+  }
+  const q=c.quotes[0], v=q.v;
+  $('uInfo').innerHTML=h+row(`Giá bán ${PRICE_NAME[q.pk]} (chưa VAT, KPBT)`,money(v['@price'])+' đ')+row('Giá sau ưu đãi',money(v['@net'])+' đ')
+    +row('Thuế GTGT (tạm tính)',money(v['@vat'])+' đ')+row('Kinh phí bảo trì',money(v['@kpbt'])+' đ')+row('Tổng giá',money(v['@total'])+' đ',true);
+}
+// Phiếu xem trước hiện ngay bằng HTML (thu nhỏ cho vừa khung); ảnh PNG chỉ tạo khi bấm tải.
+function fitPreview(){
+  for(const box of document.querySelectorAll('.pvbox')){
+    const inner=box.firstElementChild; if(!inner) continue;
+    const k=box.clientWidth/inner.scrollWidth; inner.style.transform=`scale(${k})`; box.style.height=Math.ceil(inner.scrollHeight*k)+'px';
+  }
+}
+window.addEventListener('resize',fitPreview);
+async function renderPreview(c){
+  const tok=++renderTok;
+  $('previewCard').hidden=false;
+  $('preview').innerHTML=c.quotes.map((q,k)=>`<div class="pv"><h3>${c.quotes.length>1?esc(qLabel(q)):''}</h3><div id="pv${k}" class="pvbox"></div>`+
+    `<button class="small" data-k="${k}">Lưu ảnh</button></div>`).join('');
+  setButtons(true);
+  for(let k=0;k<c.quotes.length;k++){
+    if(k) await new Promise(r=>setTimeout(r,0)); // nhường cho trình duyệt vẽ phiếu trước
+    if(tok!==renderTok) return;
+    $('pv'+k).innerHTML=`<div>${PTGCore.sheetHTML(c.eng.sheets[c.quotes[k].m.name].lay,c.quotes[k].v)}</div>`;
+    fitPreview();
+  }
+  // sau đó đổi từng phiếu thành ảnh (để nhấn giữ lưu được), lần lượt, nhường máy giữa các ảnh
+  await new Promise(r=>setTimeout(r,300));
+  for(let k=0;k<c.quotes.length;k++){
+    if(tok!==renderTok) return;
+    const q=c.quotes[k];
+    try{ await makePng(q,c.eng); }catch(e){ continue; }
+    if(tok!==renderTok) return;
+    // giải mã ảnh trước (không chặn màn hình) rồi mới thay vào chỗ phiếu HTML
+    const img=new Image(); img.alt=`Phiếu tính giá ${c.code} – ${q.m.label}`; img.src=q.png;
+    try{ await img.decode(); }catch(e){}
+    if(tok!==renderTok) return;
+    const box=$('pv'+k); box.classList.add('img'); box.replaceChildren(img);
+    await new Promise(r=>setTimeout(r,60));
+  }
+}
+async function makePng(q,eng){
+  eng=eng||current&&current.eng;
+  if(q.png) return q;
+  if(document.fonts) await document.fonts.ready;
+  if(q.job) return q.job; // đang tạo dở (vd. vừa chạy ngầm vừa bấm tải)
+  // tạo lần lượt từng ảnh (dùng chung vùng #stage)
+  const run=async()=>{
+  if(q.png) return q;
+  const stage=$('stage');
+  stage.innerHTML=PTGCore.sheetHTML(eng.sheets[q.m.name].lay,q.v);
+  try{
+    const el=stage.firstElementChild;
+    // chỉ chụp phần phiếu, bỏ qua phần còn lại của trang → nhanh hơn nhiều
+    const canvas=await html2canvas(el,{scale:2000/el.offsetWidth,backgroundColor:'#fff',logging:false,
+      ignoreElements:x=>document.body.contains(x)&&!stage.contains(x)&&!x.contains(stage)});
+    q.png=canvas.toDataURL('image/png'); q.w=canvas.width; q.h=canvas.height;
+  } finally { stage.innerHTML=''; q.job=null; }
+  return q;
+  };
+  q.job=pngLock=pngLock.catch(()=>{}).then(run);
+  return q.job;
+}
+let pngLock=Promise.resolve();
+// chạy việc tạo ảnh với nút đang bấm hiện "Đang tạo…"
+async function busy(btn, fn){
+  const old=btn.textContent; btn.disabled=true; btn.textContent='Đang tạo…';
+  try{ await fn(); }catch(e){ setMsg('Lỗi tạo file: '+e.message,'err'); }
+  finally{ btn.textContent=old; btn.disabled=false; }
+}
+$('preview').addEventListener('click',e=>{ const b=e.target.closest('button[data-k]'); if(b&&current) saveImages(b, current, [current.quotes[+b.dataset.k]]); });
+const fileName=(q,ext)=>`PTG_Monrei_${current.code}_${q?q.m.key.toUpperCase():'Ca'+current.quotes.length+'phieu'}.${ext}`;
+function download(blob,name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+}
+async function savePng(q){ await makePng(q); download(await (await fetch(q.png)).blob(), fileName(q,'png')); }
+// ảnh PNG (data URL) → File, làm đồng bộ để gọi chia sẻ ngay trong lần bấm
+function pngFile(q){ const b=atob(q.png.split(',')[1]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new File([u],fileName(q,'png'),{type:'image/png'}); }
+// Điện thoại: mở bảng Chia sẻ với các ảnh → "Lưu x hình ảnh" vào album 1 lần. Máy tính: tải từng ảnh.
+async function saveImages(btn, c, qs){
+  if(navigator.canShare && qs.every(q=>q.png)){
+    const files=qs.map(pngFile);
+    if(navigator.canShare({files})){
+      try{ await navigator.share({files}); }
+      catch(e){ if(e.name!=='AbortError') setMsg('Không mở được bảng chia sẻ: '+e.message,'err'); }
+      return;
+    }
+  }
+  const share=!!navigator.canShare;
+  await busy(btn, async()=>{ for(const q of qs){ await makePng(q); if(!share){ await savePng(q); await new Promise(r=>setTimeout(r,700)); } } });
+  // ảnh vừa tạo xong: trình duyệt cần 1 lần bấm mới để mở bảng chia sẻ
+  if(share&&current===c) setMsg('Ảnh đã sẵn sàng – bấm lại nút để lưu vào album.','warn');
+}
+$('bPng').addEventListener('click', ()=>{ if(current) saveImages($('bPng'), current, current.quotes); });
+$('bPdf').addEventListener('click', ()=>{
+  if(!current) return; const c=current;
+  busy($('bPdf'), async()=>{
+    for(const q of c.quotes) await makePng(q);
+    const {jsPDF}=window.jspdf, qs=c.quotes;
+    const W=595.28, H0=W*qs[0].h/qs[0].w;
+    const doc=new jsPDF({unit:'pt',format:[W,H0],compress:true});
+    qs.forEach((q,i)=>{ const H=W*q.h/q.w; if(i) doc.addPage([W,H]); doc.addImage(q.png,'PNG',0,0,W,H,undefined,'FAST'); });
+    download(doc.output('blob'), fileName(c.all?null:c.quotes[0],'pdf'));
+  });
+});
+$('bXls').addEventListener('click', async()=>{
+  if(!current) return;
+  $('bXls').disabled=true;
+  try{
+    const buf=await PTGCore.exportExcel(ExcelJS,current.eng,current.quotes);
+    download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), fileName(current.all?null:current.quotes[0],'xlsx'));
+  }catch(e){ setMsg('Lỗi tạo Excel: '+e.message,'err'); }
+  finally{ $('bXls').disabled=false; }
+});
+
+/* ================= LỌC CĂN ================= */
+let fShow=20, fSel=null, fTok=0;
+function unitType(code){ return typeKey(UNITS.get(code).typ); }
+function fillFilter(){
+  const keepT=$('fTower').value, keepY=$('fType').value;
+  const towers=[...new Set([...UNITS.keys()].map(towerOf))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}));
+  $('fTower').innerHTML=`<option value="">Tất cả tháp</option>`+towers.map(t=>`<option value="${t}">${t}</option>`).join('');
+  if(towers.includes(keepT)) $('fTower').value=keepT;
+  const tw=$('fTower').value, types=new Map();
+  for(const c of UNITS.keys()) if(!tw||towerOf(c)===tw){ const t=unitType(c); types.set(t.k,t.l); }
+  const rank=k=>{ const i=TYPE_ORDER.indexOf(k); return i<0?99:i; };
+  const tl=[...types].sort((a,b)=>rank(a[0])-rank(b[0])||a[1].localeCompare(b[1]));
+  $('fType').innerHTML=`<option value="">Tất cả loại</option>`+tl.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('');
+  if(tl.some(x=>x[0]===keepY)) $('fType').value=keepY;
+}
+async function runFilter(reset){
+  if(reset) fShow=20;
+  const tok=++fTok;
+  const clear=t=>{ $('fCount').textContent=t; $('fList').innerHTML=''; $('fMore').hidden=true; };
+  if(!$('fBox').open) return;
+  if(!P||!UNITS.size) return clear(P?'Đang tải giỏ hàng…':(ptgErr?'Lỗi đọc file PTG':'Đang đọc file PTG…'));
+  const tw=$('fTower').value, ty=$('fType').value, fl=$('fFloor').value, m=P.methods.find(x=>x.name===$('fMethod').value)||P.methods[0], o=opts();
+  const [f1,f2]=fl?fl.split('-').map(Number):[0,999];
+  const list=[...UNITS.keys()].filter(c=>(!tw||towerOf(c)===tw)&&(!ty||unitType(c).k===ty)&&floorOf(c)>=f1&&floorOf(c)<=f2).sort();
+  const out=[]; let miss=0;
+  for(let i=0;i<list.length;i++){
+    const c=list[i];
+    const t=totalOf(c,m,o); if(!t){ miss++; continue; }
+    out.push({code:c, total:t, floor:floorOf(c)});
+    if(i%6===5){ $('fCount').textContent=`Đang tính giá ${i+1}/${list.length} căn…`; await new Promise(r=>setTimeout(r,0)); if(tok!==fTok) return; }
+  }
+  if(tok!==fTok) return;
+  const so=$('fSort').value, d=so[1]==='d'?-1:1;
+  out.sort((a,b)=>(so[0]==='p'?a.total-b.total:a.floor-b.floor||a.total-b.total)*d||a.code.localeCompare(b.code));
+  $('fCount').textContent=`Tìm thấy ${out.length} căn`+(miss?` · ${miss} căn thiếu giá hoặc chưa có file PTG`:'');
+  $('fList').innerHTML=out.slice(0,fShow).map(r=>{ const u=UNITS.get(r.code);
+    return `<div class="fi${r.code===fSel?' on':''}" data-c="${r.code}"><div><b>${r.code}</b><small>${esc(unitType(r.code).l)} · Tầng ${r.floor}</small><small>Tim tường ${m2(u.gfa)} · TT ${m2(u.nfa)}</small><small class="ag">Đại lý: ${esc(u.agent||'chưa ghi')}</small></div><div class="pr">${tyStr(r.total)}<small>${money(r.total)}</small></div></div>`; }).join('');
+  $('fMore').hidden=out.length<=fShow;
+  $('fMore').textContent=`Xem thêm (còn ${out.length-fShow} căn)`;
+}
+$('fBox').addEventListener('toggle',()=>runFilter(true));
+$('fTower').addEventListener('change',()=>{ fillFilter(); runFilter(true); });
+for(const id of ['fType','fFloor','fMethod','fSort']) $(id).addEventListener('change',()=>runFilter(true));
+$('fMore').addEventListener('click',()=>{ fShow+=20; runFilter(false); });
+$('fList').addEventListener('click',e=>{
+  const it=e.target.closest('.fi'); if(!it) return;
+  fSel=it.dataset.c;
+  $('code').value=fSel; $('method').value=$('fMethod').value;
+  for(const el of $('fList').querySelectorAll('.fi')) el.classList.toggle('on',el.dataset.c===fSel);
+  update();
+  $('uTitle').closest('.card').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* ================= KHỞI ĐỘNG ================= */
+$('dep').value=todayStr();
+let t;
+const later=ms=>{ clearTimeout(t); t=setTimeout(update,ms); };
+$('code').addEventListener('input',()=>later(350));
+$('code').addEventListener('change',()=>later(0));
+$('method').addEventListener('change',()=>later(0));
+$('kqPrice').addEventListener('change',()=>later(0));
+for(const id of ['ckBL','gold','dep']) $(id).addEventListener('change',()=>{ later(0); runFilter(false); });
+for(const id of ['depAmt','cust','pHtls','pChuan','pSom','aGfa','aNfa']) $(id).addEventListener('input',()=>{ later(500); });
+$('depAmt').addEventListener('blur',()=>{ const n=toPrice($('depAmt').value); if(n) $('depAmt').value=money(n); });
+for(const id of ['pHtls','pChuan','pSom']) $(id).addEventListener('blur',()=>{ const n=toPrice($(id).value); $(id).value=n?money(n):''; });
+update();
+loadPTG().then(x=>{ P=x; fillStatic(); fillFilter(); update(); runFilter(true); })
+  .catch(e=>{ ptgErr=e.message; update(); });
+sync();
+setInterval(()=>{ if(!document.hidden){ sync(); checkVersion(); } }, SYNC_SECONDS*1000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ sync(); checkVersion(); } });
+checkVersion();
+// có bản web mới trên GitHub → tải lại trang (bỏ qua bộ nhớ đệm của điện thoại)
+async function checkVersion(){
+  try{
+    const t=await (await fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'})).text();
+    const m=t.match(/const VERSION = '([^']+)'/);
+    if(m&&m[1]!==VERSION&&new URLSearchParams(location.search).get('v')!==m[1])
+      location.replace(location.pathname+'?v='+m[1]+location.hash);
+  }catch(e){}
+}
+}
+</script>
+</body>
+</html>
