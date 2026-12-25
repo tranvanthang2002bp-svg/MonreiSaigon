@@ -21,6 +21,7 @@ Khai báo ở `SOURCE` trong `index.html`. File phải để quyền **Bất k�
 - Tên đại lý (cột "ĐẠI LÝ CODE BAN ĐẦU") chỉ hiện trên web, không ghi lên phiếu.
 
 ## Khác với file PTG gốc
+- Màu vàng cam của CĐT đổi sang xanh Monrei, các số quan trọng phóng to (ảnh, PDF, Excel; hàm `restyle` trong `ptg.js`).
 - Ngày đặt cọc ở mọi phiếu theo ngày chọn trên web (file A3 tiến độ chuẩn gõ cứng 30/12/2026).
 - "Đợt 16" ghi 2 lần ở file A3: đợt sau được sửa thành Đợt 17.
 

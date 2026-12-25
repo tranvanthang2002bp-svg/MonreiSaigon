@@ -194,6 +194,30 @@ function layout(wb, ws, print, theme){
   return {widths, heights, rows:out, images, addrs:[].concat(...out.map(l=>l.map(i=>i.a)))};
 }
 
+/* ---------- làm nổi số quan trọng trên phiếu ---------- */
+const BLUE='#00328B', PALE='#DCE8FB';
+// Đổi màu phiếu sang xanh Monrei và phóng to các số quan trọng (dùng chung cho ảnh, PDF và Excel).
+function restyle(S){
+  const {ws,I,lay,print}=S, big=(it,k)=>{ it.s={...it.s,f:[...it.s.f]}; it.s.f[1]=Math.round(it.s.f[1]*k*10)/10; it.s.f[2]=1; it.s.f[4]=BLUE;
+    if(it.rt) it.rt=it.rt.map(r=>({t:r.t,f:[r.f[0],Math.round(r.f[1]*k*10)/10,1,r.f[3],BLUE,r.f[5]]})); };
+  for(const l of lay.rows) for(const it of l){ const g=(it.s.bg||'').toUpperCase();
+    if(g==='#FFC000'){ it.s={...it.s,bg:BLUE,f:[...it.s.f]}; it.s.f[4]='#FFFFFF'; if(it.rt) it.rt.forEach(r=>r.f[4]='#FFFFFF'); }
+    else if(g==='#FFFF00') it.s={...it.s,bg:PALE}; }
+  const rowNo=a=>+a.match(/\d+/)[0], tr=rowNo(I.total), hd=rowNo(I.deposit)-1, mc=I.deposit.match(/[A-Z]+/)[0], rc=colStr(colNum(mc)-1);
+  let first=true;
+  lay.rows.forEach((l,i)=>{ if(!l.length) return; const r=rowNo(l[0].a);
+    if(r===tr){ lay.heights[i]=Math.round(lay.heights[i]*1.6); for(const it of l){ big(it,1.35); it.s.f[3]=0; it.s.bg=PALE; it.s.v='middle'; } }
+    for(const it of l){
+      if(it.a===I.code) big(it,1.3);
+      if(it.a===I.price||it.a===I.net) big(it,1.12);
+      if(it.a===I.ckBL||it.a===I.gold) big(it,1.05);
+    }
+    if(r>hd&&r<print[3]){ const x=ws.getCell(rc+r).value, dot1=first&&typeof x==='number'; if(dot1) first=false;
+      if(typeof x==='number'&&(x>=0.0999||dot1)) for(const it of l) if(it.a===mc+r){ big(it,1.18); it.s.bg=PALE; } else if(it.a===rc+r) big(it,1.05); }
+    if(r===print[3]) for(const it of l) if(it.a===mc+r||it.a===I.total.match(/[A-Z]+/)[0]+r){ it.s={...it.s,f:[...it.s.f]}; it.s.f[1]*=1.12; }
+  });
+}
+
 /* ---------- bộ tính: 1 file PTG = 1 tòa ---------- */
 function makeEngine(HF, wb, buf, fileName, csbh){
   const theme=themeColors(wb), data={}; for(const w of wb.worksheets) data[w.name]=sheetArray(w);
@@ -210,6 +234,7 @@ function makeEngine(HF, wb, buf, fileName, csbh){
       if(it.rt[0].t.startsWith(a)) it.rt[0].t=b+it.rt[0].t.slice(a.length); else it.rt=[{t:all.replace(a,b),f:it.rt[0].f}]; }
     for(const line of lay.rows) for(const it of line) if(it.a===A.I.csbh) delete it.rt;
     S[m.name]={...A, lay, sid:hf.getSheetId(ws.name)};
+    restyle(S[m.name]);
   }
   const addr=(q,a)=>{ const [c,r]=split(a); return {sheet:q.sid,col:c-1,row:r-1}; };
   const read=(q,a)=>{ const x=hf.getCellValue(addr(q,a)); return x&&typeof x==='object' ? (x.value||'#ERR') : x; };
@@ -290,21 +315,35 @@ async function exportExcel(ExcelJS, P, quotes){
   const wb=new ExcelJS.Workbook(); await wb.xlsx.load(P.buf.slice(0));
   const made=quotes.map(q=>{
     const S=P.sheets[q.m.name], ws=wb.getWorksheet(S.ws.name), v=q.v;
-    ws.eachRow({includeEmpty:false},row=>row.eachCell({includeEmpty:false},(cell,c)=>{
+    ws.eachRow({includeEmpty:true},row=>row.eachCell({includeEmpty:true},(cell,c)=>{
       if(cell.master!==cell) return;
       const out=c>S.print[2]||c<S.print[0]; // ghi chú nội bộ ngoài vùng in
       if(out||(!(cell.address in v)&&isFormula(cell.value))) cell.value=null;
+      if(out) cell.style={};
     }));
     for(const a in v){ if(a[0]==='@') continue;
       const cell=ws.getCell(a), x=v[a];
       if(cell.value&&cell.value.richText&&textOf(cell.value)===x) continue; // giữ chữ đậm / màu của mẫu
-      cell.value = typeof x==='number' && /y{2}|dd|m\/d|d\/m/i.test(cell.numFmt||'') ? dateOf(x) : (x===''||x==null?null:x);
+      const isDate=typeof x==='number' && /y{2}|dd|m\/d|d\/m/i.test(cell.numFmt||'');
+      cell.value = isDate ? dateOf(x) : (x===''||x==null?null:x);
+      if(isDate) cell.style={...cell.style,numFmt:'dd/mm/yyyy'};
     }
+    // màu, cỡ chữ, chiều cao dòng theo mẫu phiếu của web
+    const font=f=>({name:f[0],size:f[1],bold:!!f[2],italic:!!f[3],underline:!!f[5],color:{argb:'FF'+f[4].slice(1).toUpperCase()}});
+    S.lay.rows.forEach((l,i)=>{ if(!l.length) return;
+      if(l[0].a.replace(/\D/g,'')===S.I.total.replace(/\D/g,'')) ws.getRow(+l[0].a.replace(/\D/g,'')).height=S.lay.heights[i]*.75;
+      for(const it of l){ const cell=ws.getCell(it.a), st={...cell.style, font:font(it.s.f)};
+        if(it.s.bg) st.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+it.s.bg.slice(1).toUpperCase()}};
+        if(it.s.v==='middle') st.alignment={...cell.alignment,vertical:'middle'};
+        cell.style=st;
+        if(it.rt) cell.value={richText:it.rt.map(r=>({text:r.t,font:font(r.f)}))}; } });
     ws.dataValidations && (ws.dataValidations.model={});
     return [ws,q.m.tab,S.ws.pageSetup.printArea];
   });
   for(const w of [...wb.worksheets]) if(!made.some(([x])=>x===w)) wb.removeWorksheet(w.id);
-  made.forEach(([ws,name,pa])=>{ ws.name=name; ws.state='visible'; ws.pageSetup.printArea=pa; });
+  made.forEach(([ws,name,pa])=>{ ws.name=name; ws.state='visible'; 
+    // ExcelJS tự thêm $ trước cột, còn $ trước dòng phải tự ghi; 1 phiếu nằm gọn 1 trang
+    ws.pageSetup={...ws.pageSetup, printArea:pa.replace(/\$/g,'').replace(/([A-Z]+)(\d+)/g,'$1$$$2'), fitToPage:true, fitToWidth:1, fitToHeight:1}; });
   wb.definedNames && wb.definedNames.model && (wb.definedNames.model=[]);
   wb.views=[{activeTab:0,firstSheet:0,visibility:'visible'}];
   return wb.xlsx.writeBuffer();
