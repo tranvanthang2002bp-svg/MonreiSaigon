@@ -36,7 +36,8 @@ button:disabled{background:#a9b9d6;cursor:default}
 button:not(:disabled):active{background:var(--brand2)}
 button.small{min-height:44px;font-size:15px;margin-top:8px}
 .rows div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.rows div span:last-child{font-weight:700;text-align:right}
+.rows div span:last-child{font-weight:700;text-align:right;white-space:nowrap;flex:none}
+.rows div small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
 .total{margin-top:12px;background:var(--soft);border-radius:12px;padding:12px 16px;font-size:20px;font-weight:800;color:var(--brand)}
 .pv{margin-bottom:22px}
 .pv h3{margin:0 0 8px}
@@ -74,9 +75,9 @@ button.small{min-height:44px;font-size:15px;margin-top:8px}
 .xl td.nw{white-space:nowrap;overflow:visible}
 .xl .sp{position:relative;z-index:1}
 .xlwrap{background:#fff;padding:14px;display:inline-block}
-.uhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.uhead{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:12px}
 .uhead h2{margin-bottom:0;font-size:20px}
-.agent{font-weight:700;font-size:12px;color:var(--brand);background:var(--soft);border:1px solid #c3d3ef;border-radius:999px;padding:4px 9px;margin-left:auto}
+.agent{font-weight:700;font-size:12px;color:var(--brand);background:var(--soft);border:1px solid #c3d3ef;border-radius:999px;padding:4px 10px}
 .fi small.ag{color:var(--brand);font-weight:600}
 </style>
 </head>
@@ -179,14 +180,14 @@ button.small{min-height:44px;font-size:15px;margin-top:8px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hyperformula@2.7.1/dist/hyperformula.full.min.js"></script>
-<script src="ptg.js?v=20261224a"></script>
-<script src="gio.js?v=20261224a"></script>
+<script src="ptg.js?v=20261225a"></script>
+<script src="gio.js?v=20261225a"></script>
 <script>
 {
 /* ================= CẤU HÌNH ================= */
 const SYNC_SECONDS = 30;
 // Phiên bản web: đổi chuỗi này (và ?v= của ptg.js, gio.js) mỗi lần sửa web → máy đang mở bản cũ tự tải lại.
-const VERSION = '20261224a';
+const VERSION = '20261225a';
 const SOURCE = {name:'GHC Monrei', id:'1K8E9gb0Qr0D1nfu1pdBUolGabrQreSRPKlyJF3FIlOY', gid:'0'};
 // Ngày CSBH ghi trên phiếu (file PTG của CĐT để trống chỗ này): đổi khi CĐT ra chính sách mới
 const CSBH_DATE = '26/11/2026';
@@ -361,7 +362,7 @@ function showInfo(c){
   const {u,ar,code}=c;
   $('uTitle').textContent=u?`${code} · ${typeKey(u.typ).l}`:code;
   const ag=$('uAgent'); ag.textContent=u?'Đại lý: '+(u.agent||'chưa ghi'):''; ag.hidden=!u;
-  const row=(a,b,bold)=>`<div${bold?' style="font-weight:800"':''}><span>${esc(a)}</span><span>${esc(b)}</span></div>`;
+  const row=(a,b,bold,sub)=>`<div${bold?' style="font-weight:800"':''}><span>${esc(a)}${sub?`<small>${esc(sub)}</small>`:''}</span><span>${esc(b)}</span></div>`;
   let h=row('Tim tường',m2(ar.gfa))+row('Thông thủy',m2(ar.nfa));
   if(c.all){
     $('uInfo').innerHTML=`<div class="hint" style="margin:0 0 6px">Tổng giá gồm VAT và kinh phí bảo trì, xếp từ thấp đến cao.</div>`+h
@@ -369,7 +370,7 @@ function showInfo(c){
     return;
   }
   const q=c.quotes[0], v=q.v;
-  $('uInfo').innerHTML=h+row(`Giá bán ${PRICE_NAME[q.pk]} (chưa VAT, KPBT)`,money(v['@price'])+' đ')+row('Giá sau ưu đãi',money(v['@net'])+' đ')
+  $('uInfo').innerHTML=h+row(`Giá bán ${PRICE_NAME[q.pk].replace(' 18 tháng','')}`,money(v['@price'])+' đ',false,'(chưa VAT, KPBT)')+row('Giá sau ưu đãi',money(v['@net'])+' đ')
     +row('Thuế GTGT (tạm tính)',money(v['@vat'])+' đ')+row('Kinh phí bảo trì',money(v['@kpbt'])+' đ')+row('Tổng giá',money(v['@total'])+' đ',true);
 }
 // Phiếu xem trước hiện ngay bằng HTML (thu nhỏ cho vừa khung); ảnh PNG chỉ tạo khi bấm tải.
